@@ -25,3 +25,7 @@ python -m app.main
 ```
 
 License: MIT (see `LICENSE`).
+
+> Note: the three web icons (`app/web/static/logo.png`, `favicon.png`,
+> `apple-touch-icon.png`) are not in this branch yet — they are binary files
+> and will be uploaded separately. Everything else is complete.
