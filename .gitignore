@@ -1,0 +1,112 @@
+# Secrets — never commit real credentials
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
+google-credentials.json
+application_default_credentials.json
+secrets.json
+.secrets/
+secrets/
+.tgcloud/
+
+# API keys / tokens that might be dumped as json
+*_api_key.json
+*_token.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env-venv/
+
+# Runtime data
+data/
+logs/
+logs_*/
+logs_test_tmp/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build / packaging
+dist/
+build/
+*.whl
+*.egg
+
+# Coverage
+htmlcov/
+.coverage
+coverage.xml
+.coverage.*
+.pytest_cache/
+
+# Temp / staging
+*.tmp
+*.bak
+*.log
+*.pid
+
+# Node (kept minimal even though worker removed — future tooling / subagents may use it)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Cloudflare / Wrangler (if re-added later)
+.wrangler/
+.worker/
+.worker-state/
+worker-configuration.d.ts
+
+# Subagents / AI tooling — local caches, transcripts, and generated agents
+.opencode/
+.opencode.local/
+.opencode-cache/
+.claude/
+.claude.local/
+.cursor/
+.codex/
+.agents/
+agents/
+subagents/
+.subagents/
+.tmp/
+.tmp-subagents/
+.trae/
+.windsurf/
+
+# Google GenAI / AI Studio local caches
+.genai/
+.genai-cache/
+.gemini/
+

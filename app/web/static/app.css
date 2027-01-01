@@ -1,0 +1,391 @@
+/* کسمگز web chat UI
+ * Tokens first (light + dark via prefers-color-scheme), all AA-checked.
+ * Layout follows Telegram's Persian chat: own messages on the right,
+ * bot replies on the left.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --border: #dfe3ea;
+  --text: #101828;
+  --muted: #5b6472;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --on-accent: #ffffff;
+  --bubble-user: #dbe7ff;
+  --bubble-bot: #eef1f5;
+  --link: #1d4ed8;
+  --danger: #b91c1c;
+  --warn: #92400e;
+  --warn-bg: #fef3e2;
+  --warn-border: #f3cf9a;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar-width: 280px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --font: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* One shared motion token set. */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --fast: 120ms;
+  --medium: 200ms;
+
+  font-family: var(--font);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0e14;
+    --surface: #11151d;
+    --surface-2: #1a2030;
+    --border: #2a3140;
+    --text: #e9ecf2;
+    --muted: #9aa4b4;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --bubble-user: #1e3a8a;
+    --bubble-bot: #1a2030;
+    --link: #8ab4ff;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --warn-bg: #2b2410;
+    --warn-border: #4a3d17;
+  }
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] { display: none !important; }
+
+/* Visible keyboard focus on every interactive control (WCAG 2.4.7). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted { color: var(--muted); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.icon {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ login */
+
+.login-view {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100dvh;
+  padding: var(--space-5);
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: var(--space-6) var(--space-5);
+  width: min(400px, 100%);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--space-3);
+}
+
+.login-card h1 { margin: var(--space-2) 0 0; font-size: 26px; }
+.login-card p { margin: 0; }
+
+.brand-logo {
+  width: 96px; height: 96px;
+  border-radius: 24px;
+  display: block;
+}
+
+#telegram-widget {
+  display: flex; justify-content: center;
+  min-height: 44px; align-items: center;
+  margin-top: var(--space-2);
+}
+
+.fallback { font-size: 13px; }
+.fallback a { color: var(--link); }
+
+/* ------------------------------------------------------------------ shell */
+
+.chat-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.sidebar {
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+
+.sidebar-head { padding: var(--space-3); }
+
+.conversation-list {
+  flex: 1; overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-2);
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+
+.conversation-item {
+  display: flex; flex-direction: column; gap: 2px;
+  width: 100%; text-align: start;
+  padding: var(--space-3);
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: none; color: inherit; font: inherit;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+.conversation-item:hover { background: var(--surface-2); }
+.conversation-item[aria-current="true"] {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.conversation-item .title {
+  font-size: 14px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.conversation-item .time { font-size: 11px; color: var(--muted); }
+
+.sidebar-foot {
+  border-top: 1px solid var(--border);
+  padding: var(--space-3);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+}
+
+.user-chip {
+  font-size: 13px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.scrim {
+  position: fixed; inset: 0; z-index: 10;
+  background: rgba(0, 0, 0, 0.5);
+  border: 0;
+}
+
+/* ------------------------------------------------------------------- main */
+
+.main {
+  display: flex; flex-direction: column;
+  min-height: 0; min-width: 0;
+}
+
+.topbar {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.topbar h2 { margin: 0; font-size: 17px; flex: 1; }
+
+.tier-badge {
+  font-size: 11px; padding: 3px 10px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+}
+
+.quota-banner {
+  margin: var(--space-3) var(--space-4) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ chat */
+
+.messages {
+  flex: 1; overflow-y: auto;
+  padding: var(--space-5) var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-3);
+  overscroll-behavior: contain;
+}
+
+.empty-state {
+  margin: auto;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.msg {
+  max-width: min(720px, 88%);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  line-height: 1.8;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+/* RTL chat: own messages right, bot replies left (Telegram convention). */
+.msg.user {
+  align-self: flex-end;
+  background: var(--bubble-user);
+  border-bottom-right-radius: 4px;
+}
+.msg.bot {
+  align-self: flex-start;
+  background: var(--bubble-bot);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.msg p { margin: 0 0 var(--space-2); }
+.msg p:last-child { margin-bottom: 0; }
+.msg .when { display: block; margin-top: var(--space-1); font-size: 10px; color: var(--muted); }
+.msg.typing { color: var(--muted); font-style: italic; }
+.msg.typing .dots::after {
+  content: "";
+  animation: dots 1.2s steps(4, end) infinite;
+}
+@keyframes dots {
+  0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
+}
+
+.msg code {
+  background: rgba(127, 127, 127, 0.18);
+  padding: 1px 5px; border-radius: 5px;
+  font-family: var(--mono); font-size: 0.92em;
+}
+.msg pre {
+  background: rgba(0, 0, 0, 0.18);
+  padding: var(--space-3); border-radius: 8px;
+  overflow-x: auto;
+  font-family: var(--mono); font-size: 13px;
+  direction: ltr; text-align: left;
+}
+.msg pre code { background: none; padding: 0; }
+.msg blockquote {
+  margin: 0; padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--border);
+  color: var(--muted);
+}
+.msg a { color: var(--link); text-underline-offset: 2px; }
+
+/* -------------------------------------------------------------- composer */
+
+.composer {
+  display: flex; gap: var(--space-2); align-items: flex-end;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.composer textarea {
+  flex: 1; resize: none;
+  min-height: 48px; max-height: 180px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit; line-height: 1.5;
+}
+.composer textarea::placeholder { color: var(--muted); }
+.composer textarea:focus-visible { outline-offset: 0; border-color: var(--accent); }
+
+/* ----------------------------------------------------------------- button */
+
+.btn {
+  font: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+  padding: var(--space-2) var(--space-3);
+  min-height: 40px;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.block { width: 100%; }
+.btn.primary {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+}
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.ghost { background: transparent; }
+
+/* WCAG 2.2 target size: at least 24px, 44px for icon-only controls. */
+.icon-btn { min-width: 44px; min-height: 44px; padding: var(--space-2); }
+
+.error-text {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+}
+.login-card .error-text { padding: 0; }
+
+.only-mobile { display: none; }
+
+/* ----------------------------------------------------------- responsive */
+
+@media (max-width: 760px) {
+  .chat-shell { grid-template-columns: 1fr; }
+  .only-mobile { display: inline-flex; }
+  .sidebar {
+    position: fixed; inset-block: 0; inset-inline-start: 0;
+    width: min(var(--sidebar-width), 85vw); z-index: 20;
+    /* RTL: the drawer sits on the right and slides out from there. */
+    transform: translateX(100%);
+    transition: transform var(--medium) var(--ease);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .msg { max-width: 94%; }
+  .messages { padding: var(--space-4) var(--space-3); }
+}
+
+/* Respect the user's motion preference (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

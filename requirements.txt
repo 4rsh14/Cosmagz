@@ -1,0 +1,16 @@
+aiogram>=3.34.0,<4
+aiohttp-socks>=0.9,<0.13
+socksio>=1.0.0
+SQLAlchemy[asyncio]>=2.1.10,<3
+alembic>=1.20.0,<2
+aiosqlite>=0.22.0,<1
+asyncpg>=0.32
+pydantic>=2.14.4,<2.15
+pydantic-settings>=2.16.4,<3
+python-dotenv>=1.2.0,<2
+httpx[socks]>=0.29.0,<1
+PyYAML>=6.0.5,<7
+edge-tts>=7.4.2
+pypdf>=6.21.0,<7
+pillow>=13.0.0
+yt-dlp>=2026.12.12

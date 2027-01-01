@@ -1,0 +1,117 @@
+﻿# ============================================================================
+# کسمگز (cosmagz) — subscription plan definitions
+#
+# Every business rule about tiers lives here (or in DB-backed overrides later).
+# Changing a plan must NEVER require changing application code.
+#
+# Field reference:
+#   burst_message_limit   : AI requests per aligned UTC block of
+#                           `burst_window_hours` (null = unlimited)
+#   burst_window_hours    : size of the rolling burst block in hours (1..168)
+#   weekly_message_limit  : AI requests per ISO week, resets Mon 00:00 UTC
+#                           (null = unlimited)
+#   daily_message_limit   : AI requests per UTC day      (null = unlimited)
+#   monthly_message_limit : legacy calendar-month cap     (null = unlimited)
+#   max_context_messages  : upper bound on recent messages sent to the model
+#   max_memory_items      : max stored long-term memories for the user
+#   max_input_tokens      : hard cap on prompt size (estimated tokens)
+#   max_output_tokens     : hard cap on completion size
+#   provider              : provider name from config/bot.yaml -> providers
+#   model                 : model routed for this tier ("auto" = DEFAULT_MODEL)
+#   priority              : higher = handled first (reserved for future queues)
+#   rate_limit            : short-term anti-spam limits per user
+#   enabled_features      : feature flags checked by the application
+#
+# Multipliers (relative to FREE burst window):
+#   FREE 30/5h, 100/day, 300/week · PRO 3.5x · PLUS 1.5x of PRO · ULTRA unlimited
+# The super admin automatically gets ULTRA-level limits (no ADMIN tier).
+# ============================================================================
+
+default_tier: FREE
+
+tiers:
+  FREE:
+    display_name: "Free"
+    burst_message_limit: 30
+    burst_window_hours: 5
+    daily_message_limit: 100
+    weekly_message_limit: 300
+    monthly_message_limit: null
+    max_context_messages: 15
+    max_memory_items: 60
+    max_input_tokens: 6000
+    max_output_tokens: 3000
+    provider: ${LLM_PROVIDER}
+    model: auto
+    priority: 0
+    rate_limit:
+      per_second: 1
+      per_minute: 5
+    enabled_features:
+      - chat
+
+  PRO:
+    display_name: "Pro"
+    burst_message_limit: 100
+    burst_window_hours: 5
+    weekly_message_limit: 700
+    daily_message_limit: null
+    monthly_message_limit: null
+    max_context_messages: 25
+    max_memory_items: 200
+    max_input_tokens: 12000
+    max_output_tokens: 4500
+    provider: ${LLM_PROVIDER}
+    model: auto
+    priority: 5
+    rate_limit:
+      per_second: 2
+      per_minute: 20
+    enabled_features:
+      - chat
+      - long_context
+
+  PLUS:
+    display_name: "Plus"
+    burst_message_limit: 250
+    burst_window_hours: 5
+    weekly_message_limit: 1050
+    daily_message_limit: null
+    monthly_message_limit: null
+    max_context_messages: 35
+    max_memory_items: 600
+    max_input_tokens: 16000
+    max_output_tokens: 6000
+    provider: ${LLM_PROVIDER}
+    model: auto
+    priority: 8
+    rate_limit:
+      per_second: 3
+      per_minute: 40
+    enabled_features:
+      - chat
+      - long_context
+      - extended_memory
+
+  ULTRA:
+    display_name: "Ultra"
+    burst_message_limit: 500
+    burst_window_hours: 5
+    weekly_message_limit: null
+    daily_message_limit: null
+    monthly_message_limit: null
+    max_context_messages: 50
+    max_memory_items: 2000
+    max_input_tokens: 28000
+    max_output_tokens: 8000
+    provider: ${LLM_PROVIDER}
+    model: auto
+    priority: 10
+    rate_limit:
+      per_second: 6
+      per_minute: 90
+    enabled_features:
+      - chat
+      - long_context
+      - extended_memory
+      - premium_models

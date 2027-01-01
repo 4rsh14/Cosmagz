@@ -1,0 +1,98 @@
+# ============================================================================
+# کسمگز (cosmagz) — application/business configuration
+#
+# Secrets never live here; they come from environment variables (.env).
+# `${VAR}` placeholders are resolved from the environment at load time.
+# ============================================================================
+
+# --- Provider registry -------------------------------------------------------
+# type: openai_compatible -> any OpenAI-compatible chat completions endpoint
+#       gemini            -> Google Gemini native API
+# api_key_env: name of the environment variable holding the key
+providers:
+  local:
+    type: openai_compatible
+    base_url: ${LLM_BASE_URL}
+    api_key_env: LLM_API_KEY
+    proxy_url: ${LLM_PROXY_URL}
+  openai:
+    type: openai_compatible
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    proxy_url: ${LLM_PROXY_URL}
+  gemini:
+    type: gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    api_key_env: GEMINI_API_KEY
+    proxy_url: ${LLM_PROXY_URL}
+
+default_provider: ${LLM_PROVIDER}
+
+# --- Bot identity ------------------------------------------------------------
+identity:
+  # English technical name (commands, code, docs references)
+  name_en: cosmagz
+  # Persian display name — ALWAYS this exact spelling in user-facing text
+  display_name_fa: کسمگز
+  # Who built/operates the bot — used when users ask who made or provides it
+  developer_en: "Arshia (github.com/4rsh14)"
+  developer_fa: "عرشیا (github.com/4rsh14)"
+  # Additional case-insensitive trigger words (names) that activate the bot
+  extra_trigger_names: []
+
+# --- Personality -------------------------------------------------------------
+personality:
+  tone: friendly            # friendly | neutral | formal
+  humor: medium             # none | low | medium
+  formality: casual         # casual | polite | formal
+  response_length: concise  # concise | balanced | detailed
+  language_mode: auto       # auto (match user) | fa | en
+  extra_system_prompt: ""
+
+# --- Triggers ----------------------------------------------------------------
+triggers:
+  mention_names: true        # "کسمگز ..." / "cosmagz ..." anywhere in text
+  reply_to_bot: true         # replying to one of the bot's messages
+  commands:                  # slash commands that always trigger (/ask ...)
+    - ask
+    - draw
+    - imagine
+    - voice
+    - tts
+  private_chat_always: true  # in private chats every text message triggers
+
+# --- Short-term context ------------------------------------------------------
+context:
+  default_limit: 12          # recent messages kept per group (sliding window)
+  hard_cap: 35               # absolute upper bound for max_context_messages
+  char_budget: 18000         # approx. character budget for context assembly (~4,500 tokens)
+  reply_chain_depth: 4       # how far up a reply chain we may walk
+  user_recent_messages: 4    # per-user recent messages included in context
+  max_memory_results: 6      # max long-term memories retrieved per request
+  max_context_tokens: 3500   # soft token budget for context assembly
+
+# --- Long-term memory --------------------------------------------------------
+memory:
+  retrieval_top_k: 8
+  min_importance: 0.15       # memories below this are ignored during retrieval
+  extraction_enabled: true   # rule-based auto-extraction from triggered turns
+  similarity_merge_threshold: 0.82
+
+# --- Retention ---------------------------------------------------------------
+retention:
+  prune_interval_seconds: 120
+  keep_recent_messages: 150
+
+# --- Limits / safety ---------------------------------------------------------
+limits:
+  telegram_message_length: 4000   # split threshold (< Telegram's 4096)
+  llm_retries_on_timeout: 1
+
+# --- Social ------------------------------------------------------------------
+social:
+  greet_new_members: true   # welcome message when someone joins the group
+  farewell_members: false   # goodbye message when someone leaves
+
+# --- Group / channel approval ------------------------------------------------
+groups:
+  require_admin_approval: false  # new groups/channels require admin approval before bot responds

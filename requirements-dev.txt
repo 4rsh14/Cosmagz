@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=9.2,<10
+pytest-asyncio>=1.5,<2
+# Disposable local PostgreSQL for tests/test_postgres.py (no Supabase needed).
+# Skipped automatically when unavailable; CI may set COSMAGZ_TEST_POSTGRES_URL.
+pgserver>=0.1.4
