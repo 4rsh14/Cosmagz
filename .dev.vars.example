@@ -1,0 +1,36 @@
+# ============================================================================
+# Local development secrets for Cloudflare Workers (wrangler dev)
+# Copy this file to .dev.vars (NEVER commit .dev.vars to version control)
+# ============================================================================
+
+# Telegram Configuration
+TELEGRAM_BOT_TOKEN="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
+TELEGRAM_SECRET_TOKEN="your-random-webhook-secret-token"
+ADMIN_TELEGRAM_ID="123456789"
+
+# Upstream LLM Configuration
+LLM_PROVIDER="openrouter"
+LLM_BASE_URL="https://openrouter.ai/api/v1"
+LLM_MODEL="meta-llama/llama-3.3-70b-instruct"
+
+# API Key Pool (single key or comma-separated list of keys for automatic rotation)
+LLM_API_KEY="sk-or-v1-key1,sk-or-v1-key2"
+# LLM_API_KEYS="sk-or-v1-key1,sk-or-v1-key2"
+
+# Optional LLM Traffic Proxy / Gateway
+# When false: requests go directly to LLM_BASE_URL (proxy is never contacted)
+# When true: requests go to LLM_PROXY_URL
+LLM_PROXY_ENABLED="false"
+LLM_PROXY_URL="https://gateway.ai.cloudflare.com/v1/account-id/gateway-id/openrouter"
+LLM_PROXY_API_KEY=""
+
+# Tuning Parameters (optional)
+LLM_TIMEOUT_MS="60000"
+LLM_MAX_RETRIES="2"
+LLM_KEY_COOLDOWN_MS="60000"
+
+# Optional Provider-Specific Fallback API Keys
+OPENAI_API_KEY="sk-..."
+GEMINI_API_KEY="AIza..."
+OPENROUTER_API_KEY="sk-or-..."
+GROQ_API_KEY="gsk_..."

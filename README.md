@@ -1,34 +1,31 @@
-# Cosmagz (کسمگز) — all versions
+# Cosmagz bot — TypeScript / Cloudflare Workers core (archived)
 
-Cosmagz is a Persian-first, trigger-based Telegram AI group chatbot by
-[4rsh14](https://github.com/4rsh14). It went through three full rewrites;
-**each version lives on its own branch** of this repository:
+> **Archived.** This is the TypeScript/Cloudflare Workers engine of the
+> Cosmagz (کسمگز) Telegram AI group chatbot. For a period the project was
+> dual-engine: this Workers core ran in production while the Python daemon
+> (branch `python`) was the fallback/reference engine. Both were later
+> superseded by a Rust rewrite (branch `rust`). This codebase is
+> unmaintained. See branch `main` for the full history.
 
-| Branch | Version | Stack | Status |
-|---|---|---|---|
-| [`python`](../../tree/python) | Python original | Python, aiogram 3, SQLAlchemy async, optional web chat UI | Archived, unmaintained |
-| [`typescript-worker`](../../tree/typescript-worker) | TypeScript / Cloudflare Workers core | TypeScript, Cloudflare Workers + D1/KV | Archived, unmaintained |
-| [`rust`](../../tree/rust) | Rust rewrite | Rust, embedded PostgreSQL, health checks, group management | Latest version |
+Serverless Telegram bot core on Cloudflare Workers with D1 (database,
+see `migrations/`) and KV bindings (see `wrangler.jsonc`): LLM chat with
+tools, group management, quotas and scheduled tasks.
 
-## History
+**Start here:** [`AGENT_GUIDE.md`](AGENT_GUIDE.md) describes the overall
+project architecture and message flow.
 
-1. **Python** — the original bot: LLM chat with tools (search, weather,
-   prices, image generation, voice, media download, group/channel
-   administration, scheduled tasks), long-term memory, subscription plans
-   with quotas, moderation, and a small web chat UI.
-2. **TypeScript/Workers** — the project became dual-engine: a
-   Cloudflare Workers core ran in production while the Python daemon was
-   the fallback/reference engine.
-3. **Rust** — a full rewrite for a single lightweight binary with embedded
-   PostgreSQL.
+Quick start:
 
-**Start here:** [`AGENT_GUIDE.md`](AGENT_GUIDE.md) — a complete guide for an
-AI agent (or human) who wants to understand, run, or revive the Python
-original. Each branch has its own README with quick-start instructions.
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # fill in your own token/keys — never commit it
+npm run typecheck
+npm test
+npm run dev        # local wrangler dev
+npm run deploy     # deploy to your own Cloudflare account
+```
 
-> No real secrets are included anywhere in this repository. Every branch
-> ships only `.env.example` / `.dev.vars.example` templates — copy one,
-> fill in **your own** bot token and API keys, and never commit a real
-> `.env`.
+You will need your own Cloudflare account and your own D1/KV resources;
+replace the placeholder IDs in `wrangler.jsonc` with yours.
 
 License: MIT (see `LICENSE`).
