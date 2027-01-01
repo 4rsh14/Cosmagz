@@ -1,0 +1,21 @@
+# Rust build output
+/target
+**/*.rs.bk
+*.log
+
+# Secrets / local env (keep the example tracked)
+.env
+.env.*
+!.env.example
+
+# Local persistent-orchestration fallback state (native task list is primary)
+.agent-state/
+
+# Whisper models and downloaded media
+/models/*.bin
+/downloads/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

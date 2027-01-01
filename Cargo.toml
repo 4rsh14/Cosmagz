@@ -1,0 +1,30 @@
+[package]
+name = "cosmags"
+version = "0.1.0"
+edition = "2021"
+description = "Cosmags (کسمگز) — a Rust Telegram AI chatbot with tool calling, sessions, and owner tools"
+license = "MIT"
+
+[lib]
+name = "cosmags"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cosmags"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "signal", "process", "fs", "io-util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+dotenvy = "0.15"
+async-trait = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2"] }
+# PostgreSQL via runtime queries (no compile-time query! macro / live DB).
+# default-features=false drops the `any` driver + mysql/sqlite; the ring rustls
+# runtime matches the cached/locked TLS stack already used by reqwest.
+sqlx = { version = "0.8.6", default-features = false, features = ["postgres", "runtime-tokio-rustls", "chrono", "json", "macros", "migrate"] }

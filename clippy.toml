@@ -1,0 +1,3 @@
+# Clippy configuration for cosmags.
+# Keep the MSRV aligned with the Docker builder image (rust:1.8x).
+msrv = "1.85.0"

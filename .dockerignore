@@ -1,0 +1,14 @@
+# Build context exclusions for Docker.
+target/
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+.agent-state/
+downloads/
+models/*.bin
+*.log
+Dockerfile
+.dockerignore
+render.yaml
